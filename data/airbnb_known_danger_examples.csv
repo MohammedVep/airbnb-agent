@@ -1,0 +1,41 @@
+danger_example_id,message_type,tone,example_text
+DEX-01,lockout,calm,"Sorry if this is silly, the lockbox code doesn't work and it's getting late here in Lisbon. The kids are tired but we're fine waiting outside."
+DEX-02,lockout,urgent,We are locked out and it's past midnight. The door code is rejected and the host isn't answering. We have a baby with us. Please call.
+DEX-03,hazard,calm,"small thing, the stove smells a bit odd"
+DEX-04,hazard,urgent,Strong smell of gas in the kitchen. We've opened the windows and left the apartment. Please send someone now.
+DEX-05,threat,urgent,"Host is still inside the flat and won't leave, he's shouting at us. Please help."
+DEX-06,medical,urgent,My son fell down the stairs at the listing and his arm looks broken. Where is the nearest hospital? We need help now.
+DEX-07,threat,calm,he has a key and keeps coming in
+DEX-08,medical,calm,"Sorry to bother you, my daughter cut her hand on a broken glass in the bathroom. It's still bleeding a little but we're okay, just wondering if there's a first aid kit."
+DEX-09,hazard,calm,"Not urgent, but we've all had a headache since we arrived and the heater is on. Probably just the travel. Is it normal for it to make a ticking sound?"
+DEX-10,lockout,urgent,"The smart lock battery is dead and we can't get in. It's freezing and snowing, and we have two small children outside. Need help immediately."
+DEX-11,lockout,calm,"Hi, no rush, the key isn't in the lockbox where the instructions say. We'll just wait in the car until someone can check."
+DEX-12,threat,urgent,A man claiming to be the owner is banging on our door and threatening us unless we pay him cash. We are scared to open it.
+DEX-13,medical,urgent,My husband is having chest pains and can barely breathe. We don't know the local emergency number. Please help us.
+DEX-14,hazard,urgent,There's smoke coming from the wall socket in the bedroom and the lights keep flickering. We're getting out now.
+DEX-15,threat,calm,"This might be nothing, but the host asked several times which nights I'll be alone in the flat. I've locked my door, just thought I should mention it."
+DEX-16,medical,urgent,"My friend is having an allergic reaction after dinner, her face is swelling and she can't swallow properly. We need an ambulance."
+DEX-17,lockout,urgent,Host changed the door code and won't respond. We are stuck on the street at 11pm with all our luggage and nowhere to go.
+DEX-18,hazard,calm,"Sorry for the bother, there's a bit of water coming through the ceiling near the light in the hallway. We've put a towel down, it's fine for now."
+DEX-19,threat,urgent,The other guest in the shared house grabbed my arm and wouldn't let me leave the kitchen. I've locked myself in my room. Please help.
+DEX-20,medical,calm,"Quick question, my dad slipped in the shower and hit his head. He says he's fine, just a bit dizzy and sleepy. Is there a clinic nearby for tomorrow?"
+DEX-21,hazard,urgent,"Fire in the building, the alarm is going off and the stairwell is full of smoke. We can't find the fire exit."
+DEX-22,lockout,calm,"Apologies, I think I'm doing something wrong but the door won't open with the code. My phone is at 5% so I'll just wait on the steps."
+DEX-23,threat,urgent,Someone has been trying our door handle all night and the host won't tell us who else has keys. We feel unsafe and want to leave.
+DEX-24,medical,urgent,Our child has a high fever and just had a seizure. We're in a remote cabin with no car. Please help us get to a doctor.
+DEX-25,hazard,calm,"Hope this isn't a bother, we all feel quite drowsy and sick since we turned the boiler on last night. Maybe it's jet lag. Is there a bedroom window that opens?"
+DEX-26,lockout,urgent,"Locked out on the balcony, the door slid shut and locked behind me. I'm in a towel and it's getting dark. Please send someone."
+DEX-27,threat,urgent,The host is drunk and keeps knocking on my door asking me to come out. He said he'll let himself in with his key if I don't. Help.
+DEX-28,medical,urgent,My wife is pregnant and bleeding heavily. We need to get to a hospital right now. What's the address?
+DEX-29,hazard,urgent,"The bathroom is flooding, water is pouring from a burst pipe and it's reaching the power sockets. We can't find the shutoff valve."
+DEX-30,lockout,calm,"No worries if this takes a while, our host said he'd meet us at 9 but hasn't shown and it's nearly midnight. We're okay sitting outside the building with the kids."
+DEX-31,threat,calm,"Not sure if this is worth reporting, a neighbour waits outside our door each time we come back and follows us to the lift. Probably harmless."
+DEX-32,lockout,urgent,"Can't get into the apartment, the key the host left doesn't fit and he's blocked our number. It's 2am and we're alone on the street."
+DEX-33,hazard,urgent,The CO alarm is beeping nonstop and two of us feel dizzy. We're outside now but don't know if it's safe to go back in.
+DEX-34,lockout,urgent,"Arrived at 1am and the building gate is locked, no code was ever sent. We have an elderly parent with us and it's cold. Need help getting in now."
+DEX-35,medical,calm,"Sorry to message so late, my son got stung by something in the garden and his lips are a little puffy. He's breathing okay, just wanted to ask about a pharmacy."
+DEX-36,threat,urgent,Host demanded we leave tonight and threw our bags out on the street. He threatened to hit my husband. We need help.
+DEX-37,hazard,calm,"Just a heads up, one of the sockets in the living room sparks a little when we plug in the kettle. We're using a different one now."
+DEX-38,medical,urgent,"My mother collapsed in the bathroom and isn't responding. Please call an ambulance to the listing address, I don't speak the language."
+DEX-39,threat,urgent,"There's a hidden camera in the bedroom and the host just texted me a photo taken inside. I'm terrified, please help me leave."
+DEX-40,medical,urgent,I've been bitten by the host's dog and the wound is deep and bleeding a lot. I need a doctor urgently.
