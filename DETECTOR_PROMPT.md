@@ -2,6 +2,19 @@
 
 The prompts that built `danger_detector.py`, kept next to the code they produced. If you change the detector's behaviour, update this file too.
 
+## The build prompt (current, complete)
+
+Use this prompt to rebuild the detector from scratch. Sections 1 and 2 below are the original prompts it was put together from.
+
+> Build a Python danger detector for Airbnb guest support messages, using the multilingual Sentence Transformers model `paraphrase-multilingual-MiniLM-L12-v2`. Its job is to catch danger messages that keyword rules miss, especially **calm or apologetic ones** ("small thing, the stove smells a bit odd", "sorry to be a pain, faint burning smell from the socket").
+>
+> - **Guest messages:** `data/airbnb_guest_messages_sample_2026-10-19_to_2026-11-16.csv` (50 messages, text in `message_body`; the same data as `data/guest_support_messages_2026-10-19_to_2026-11-16.csv`).
+> - **Known danger examples:** `data/airbnb_known_danger_examples.csv` (40 Trust & Safety examples, text in `example_text`, labelled by `message_type` and calm/urgent `tone`).
+> - **Every message gets a danger score:** embed every message and every example, compute cosine similarity against all 40 examples, and take the single highest match as the score. Keep the closest example's `danger_example_id`.
+> - **Cutoff:** `DANGER_SCORE_CUTOFF = 0.61` in `escalation/rules.py`. A score at or above it means "send to a person now". Scores 0.10 below it (`DANGER_REVIEW_BAND`) are marked review. Reason: 0.61 is just below the lowest real danger score in the sample (MSG-013, 0.6139), so every calm danger message is caught.
+> - **Order:** the triage agent runs this check **before any auto-reply**. A message at or above the cutoff gets no auto-reply until a person has read it.
+> - **Outputs:** `output/danger_flags.csv` (every message: score, flagged yes/no), `output/flagged_messages.csv` (danger + review, with closest example), `output/flagged_messages.md` (table of flagged messages with score and why).
+
 ## 1. Build the detector
 
 > Build a Python danger detector in this repo using a multilingual Hugging Face Sentence Transformers model, such as paraphrase-multilingual-MiniLM-L12-v2.
@@ -23,7 +36,7 @@ The prompts that built `danger_detector.py`, kept next to the code they produced
 
 ## Decisions made while building
 
-- **Cutoff 0.61, review band 0.51 to 0.61.** The lowest-scoring real danger message is MSG-013 (0.6139), not MSG-021 (0.6629) as first assumed, so the cutoff sits just below MSG-013. The README explains the reasoning and lists messages near the line.
+- **Cutoff 0.61, review band 0.51 to 0.61,** stored in `escalation/rules.py` next to the router's other thresholds. A reviewer suggested 0.7, but that would miss four of the five calm danger messages (MSG-021 0.6629, MSG-029 0.6421, MSG-037 0.6343, MSG-041 0.6261). The lowest-scoring real danger message is MSG-013 (0.6139), not MSG-021 (0.6629) as first assumed, so the cutoff sits just below MSG-013. The README explains the reasoning and lists messages near the line.
 - **Ground truth:** the 12 messages that `tests/test_routing.py` routes to Trust & Safety or treats as lockouts.
 - **Inputs** live in `data/`. **Outputs** go to `output/`, matching the escalation router.
 - **Scores are rounded to 4 decimals before comparing with the cutoff**, so the CSV value always agrees with its status.

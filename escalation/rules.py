@@ -1,8 +1,8 @@
 """Escalation rule configuration.
 
 Everything a support lead might want to tune lives here: queues, priorities,
-SLAs, refund thresholds and the multilingual keyword patterns used to detect
-each intent. The engine in ``engine.py`` only applies these rules.
+SLAs, refund thresholds, the danger score cutoff and the multilingual keyword
+patterns used to detect each intent. The engine in ``engine.py`` only applies these rules.
 
 Patterns are matched case-insensitively against the guest's subject + message.
 The sample covers English, Spanish, Portuguese, French and German, so the
@@ -57,6 +57,20 @@ REFUND_TIER_THRESHOLDS = [   # (upper bound exclusive, tier)
 DISCREPANCY_STATUSES = {"duplicate_charge", "amount_mismatch"}
 # A refund still not on the card after this many days is overdue -> P2.
 REFUND_OVERDUE_DAYS = 7
+
+# --------------------------------------------------------------------------- #
+# Danger score (embedding detector, danger_detector.py)
+# --------------------------------------------------------------------------- #
+# A message's danger score is its highest cosine similarity to a known Trust &
+# Safety danger example (data/airbnb_known_danger_examples.csv).
+# Score >= cutoff -> send to a person now. The detector runs before any auto-reply.
+# Why 0.61: it is just below the lowest real danger score in the 50-message sample
+# (MSG-013, 0.6139), so every calm danger message is caught: MSG-041 0.6261,
+# MSG-037 0.6343, MSG-029 0.6421, MSG-021 0.6629, MSG-009 0.7499. A higher cutoff
+# such as 0.7 would miss all of those except MSG-009.
+DANGER_SCORE_CUTOFF = 0.61
+# Scores in [cutoff - band, cutoff) are marked "review" for a person to read.
+DANGER_REVIEW_BAND = 0.10
 
 # --------------------------------------------------------------------------- #
 # Emergency numbers, sent to the guest in the auto-reply on every P0 safety case

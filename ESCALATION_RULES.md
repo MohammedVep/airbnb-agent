@@ -11,6 +11,20 @@ The rule set lives in [`escalation/rules.py`](escalation/rules.py) and the logic
 | **Human – Payments** (Tier 1/2/3) | Refunds and charge problems |
 | **Human – Trust & Safety** | Host blocking the door, threats, medical, gas/fire, hazards, unwanted occupants |
 
+## Step 0: Danger check (runs before any auto-reply)
+
+Before routing or auto-replying, every message gets a **danger score**. The score is its highest cosine similarity, using the multilingual model `paraphrase-multilingual-MiniLM-L12-v2`, to the 40 known Trust & Safety danger examples in `data/airbnb_known_danger_examples.csv`. The check catches calm, apologetic danger messages that keyword rules can miss, such as "small thing, the stove smells a bit odd".
+
+| Danger score | Action |
+|---|---|
+| **≥ 0.61** (`DANGER_SCORE_CUTOFF`) | **Send to a person now.** No auto-reply until a person has read it. |
+| 0.51 to < 0.61 | Review: a person reads it, and the rules below still apply |
+| < 0.51 | Rules below only |
+
+Why 0.61: it sits just below the lowest real danger score in the sample (MSG-013, 0.6139), so all 12 real danger messages are caught, including the calm ones (MSG-009, 021, 029, 037, 041). Run it with `python3 danger_detector.py`. See [output/flagged_messages.md](output/flagged_messages.md) for the result.
+
+> **Status:** the detector runs as a separate step (`danger_detector.py`). It is not yet wired into `python3 -m escalation`, so the router does not read the danger scores.
+
 ## Rules (top-down, first match wins)
 
 The first rule that matches decides where a message goes. Every other intent in the message is listed as a secondary intent so the assignee answers the whole message. For example, MSG-010 asks about a refund and a check-out time, so Payments answers both.

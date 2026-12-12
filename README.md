@@ -5,6 +5,9 @@ Routes guest support messages to a **CS agent** or a **human** team, sets a prio
 - **Rules:** [ESCALATION_RULES.md](ESCALATION_RULES.md)
 - **Sorted result for the 50-message sample:** [output/routing_report.md](output/routing_report.md) · [CSV](output/routed_messages.csv)
 - **Sample data:** [data/](data/)
+- **Danger detector (catches calm danger messages the keyword rules can miss):** [danger_detector.py](danger_detector.py) · build prompt [DETECTOR_PROMPT.md](DETECTOR_PROMPT.md) · cutoff `DANGER_SCORE_CUTOFF = 0.61` in [escalation/rules.py](escalation/rules.py) · flagged messages [output/flagged_messages.md](output/flagged_messages.md)
+
+The P0/P1 table below comes from the keyword router (regex in `engine.py`). The danger detector is a separate, meaning-based check that runs **before any auto-reply**. See [Danger detector](#danger-detector-embeddings) for the messages it flags.
 
 ## Result for the sample (50 messages)
 
@@ -45,11 +48,12 @@ How it works:
 | **0.51 to < 0.61** (review band: 0.10 below the cutoff) | `review`, for a person to read |
 | < 0.51 | not flagged |
 
-4. Writes two files, both sorted by score, highest first:
+4. Writes three files, sorted by score, highest first:
    - `output/danger_flags.csv`: **every** message, with `message_id, danger_score, flagged` (yes/no)
    - `output/flagged_messages.csv`: danger and review messages only, with `message_id, score, danger_example_id, status`
+   - `output/flagged_messages.md`: a table of the danger messages, each with its score, what the guest wrote, and the danger example it matched
 
-The cutoff and band are `DANGER_CUTOFF` and `REVIEW_BAND` at the top of `danger_detector.py`. The prompt this detector was built from is in [DETECTOR_PROMPT.md](DETECTOR_PROMPT.md).
+The cutoff and band are `DANGER_SCORE_CUTOFF` and `DANGER_REVIEW_BAND` in `escalation/rules.py`, next to the router's other numbers. The prompt this detector was built from is in [DETECTOR_PROMPT.md](DETECTOR_PROMPT.md).
 
 ### Choosing the cutoff (0.61)
 
