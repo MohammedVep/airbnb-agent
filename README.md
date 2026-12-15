@@ -116,7 +116,14 @@ Inputs (defaults in `data/`):
 
 ## Triage agent (FastAPI, `POST /triage`)
 
-Answers a guest message itself or escalates it, using the bookings in `Mock Supabase bookings table for the 50-message sample.csv` (or set `BOOKINGS_CSV`).
+Answers a guest message itself or escalates it. Each guest's booking is read **live from Supabase on every message**, so a changed door code is used right away.
+
+**Bookings source**
+- **Supabase (main source):** set `SUPABASE_URL` and `SUPABASE_KEY` in `.env` (optional `SUPABASE_BOOKINGS_TABLE`, default `bookings`). Use a **secret** key (`sb_secret_...`), server-side only. The table holds door codes, so Row Level Security stays on with no public read access.
+  1. Create the table: run [`supabase/bookings.sql`](supabase/bookings.sql) in the Supabase SQL Editor.
+  2. Load the CSV: `python3 -m triage.seed_supabase` (`--dry-run` to preview). Booking IDs with conflicting rows are skipped and listed.
+- **CSV backup:** `Mock Supabase bookings table for the 50-message sample.csv` (or `BOOKINGS_CSV`). It is used only when Supabase isn't configured or can't be reached. An answer from the backup is marked `needs_human_review`, since the code may be out of date. A booking that Supabase says doesn't exist is never looked up in the CSV.
+- `GET /health` shows `bookings_backend` and `supabase_error`. Each `/triage` response has `booking_source` (`supabase` | `csv` | `csv_backup`) and `booking_note`.
 
 Every message goes through these checks, in order. The first one that matches decides:
 1. **Safety (keyword rules R1/R2):** life safety or a possible hazard goes to Trust & Safety (human), and the reply includes the local emergency number.
@@ -146,7 +153,8 @@ escalation/rules.py    queues, SLAs, refund thresholds, multilingual patterns (e
 escalation/engine.py   classification + routing
 escalation/__main__.py CLI, writes the sorted CSV and markdown report
 tests/                 expected route for every sample message, triage agent rules
-triage/                triage agent: agent.py (decisions), app.py (FastAPI), bookings.py, safety.py, chat.py
+triage/                triage agent: agent.py (decisions), app.py (FastAPI), bookings.py (Supabase + CSV backup), safety.py, llm.py, chat.py, seed_supabase.py
+supabase/bookings.sql  bookings table for Supabase (RLS on)
 danger_detector.py     embedding-based danger flagging (needs requirements.txt)
 DETECTOR_PROMPT.md     the prompt the detector was built from
 ```

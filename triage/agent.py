@@ -148,6 +148,8 @@ class TriageResult:
     detected_intents: list[str] = field(default_factory=list)
     flags: list[str] = field(default_factory=list)
     needs_human_review: bool = False
+    booking_source: str = "none"     # supabase | csv | csv_backup (Supabase failed) | none
+    booking_note: str | None = None  # why the CSV backup was used
     reply_source: str = "template"  # template | model (OPENROUTER_MODEL wrote the wording)
     model_note: str | None = None   # why the model's wording wasn't used, when it was tried
     safety: Safety | None = None
@@ -160,9 +162,8 @@ class TriageResult:
 # Agent
 # --------------------------------------------------------------------------- #
 class TriageAgent:
-    def __init__(self, bookings: dict[str, dict], scorer, conflicts: set[str] | None = None, writer=None):
-        self.bookings = bookings
-        self.conflicts = conflicts or set()
+    def __init__(self, store, scorer, writer=None):
+        self.store = store    # BookingStore: Supabase per lookup, CSV backup
         self.scorer = scorer  # anything with .score(text) -> (score, example_id, status)
         self.writer = writer  # optional ReplyWriter: words answers with the OpenRouter model
 
@@ -173,7 +174,8 @@ class TriageAgent:
             m = BOOKING_ID_RE.search(message)
             booking_id = m.group(0) if m else None
         booking_id = booking_id.strip().upper() if booking_id else None
-        booking = self.bookings.get(booking_id) if booking_id else None
+        lookup = self.store.get(booking_id)
+        booking = lookup.booking
 
         msg = {
             "message_id": "LIVE",
@@ -191,7 +193,7 @@ class TriageAgent:
         keyword_rule = decision.rule if decision.queue in ("TS_EMERGENCY", "TS_URGENT") else None
         safety = Safety(score, example_id, status or "clear", keyword_rule)
         base = dict(booking_id=booking_id, detected_intents=[decision.primary_intent] + decision.secondary_intents,
-                    flags=decision.flags, safety=safety)
+                    flags=decision.flags, safety=safety, booking_source=lookup.source, booking_note=lookup.note)
 
         emergency_no = R.EMERGENCY_NUMBERS.get(msg["listing_country"], "your local emergency number")
         if keyword_rule:
@@ -228,7 +230,7 @@ class TriageAgent:
             return self._escalate(decision.queue, decision.priority, decision.rule, "; ".join(blockers),
                                   self._handoff_reply("cs_agent"), **base)
 
-        if booking_id in self.conflicts:
+        if lookup.conflict:
             return self._escalate(decision.queue, decision.priority, decision.rule,
                                   f"booking {booking_id} has conflicting records in the bookings table",
                                   self._handoff_reply("cs_agent"), **base)
@@ -238,6 +240,10 @@ class TriageAgent:
             if booking_id:
                 reply = (f"I couldn't find a booking with the ID {booking_id}. Please check it and send it "
                          "again (it starts with HM and has 10 characters).")
+            if lookup.source == "csv_backup":
+                return self._escalate(decision.queue, decision.priority, decision.rule,
+                                      f"booking not found in the CSV backup and Supabase failed ({lookup.note})",
+                                      self._handoff_reply("cs_agent"), **base)
             return TriageResult("ask_booking_id", "agent", reply, rule="Booking lookup",
                                 reason="booking ID missing" if not booking_id else "booking ID not found",
                                 answered_topics=[], needs_human_review=status == "review", **base)
@@ -254,10 +260,13 @@ class TriageAgent:
                 reply, source = worded, "model"
             else:
                 note = self.writer.last_error
+        why = ["danger score in review band"] if status == "review" else []
+        if lookup.source == "csv_backup":
+            why.append("answered from the CSV backup because Supabase failed; details may be out of date")
         return TriageResult(
             "answer", "agent", reply, rule="Auto-answer",
-            reason="booking details question" + (" (danger score in review band)" if status == "review" else ""),
-            answered_topics=topics, needs_human_review=status == "review", reply_source=source,
+            reason="booking details question" + (f" ({'; '.join(why)})" if why else ""),
+            answered_topics=topics, needs_human_review=bool(why), reply_source=source,
             model_note=note, **base)
 
     # ------------------------------------------------------------------------- #

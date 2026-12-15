@@ -4,7 +4,8 @@
     curl -X POST localhost:8000/triage -H 'content-type: application/json' \
          -d '{"booking_id": "HM4K7Q2XZP", "message": "What is my check-in code?"}'
 
-Loads the bookings CSV and the danger model once at startup. If the danger model can't load,
+Loads the danger model once at startup. Bookings are read from Supabase on every request
+(CSV backup when Supabase fails); see bookings.py. If the danger model can't load,
 the app does not start: no message is answered without the safety check.
 
 If OPENROUTER_MODEL and OPENROUTER_KEY are set (.env), answers are worded by that model; see llm.py.
@@ -17,8 +18,8 @@ from fastapi import FastAPI
 from pydantic import BaseModel, Field
 
 from .agent import TriageAgent
-from .bookings import load_bookings
-from .llm import ReplyWriter
+from .bookings import BookingStore
+from .llm import ReplyWriter, load_dotenv
 from .safety import DangerScorer
 
 state: dict = {}
@@ -26,8 +27,8 @@ state: dict = {}
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    bookings, conflicts = load_bookings()
-    state["agent"] = TriageAgent(bookings, DangerScorer(), conflicts, ReplyWriter())
+    load_dotenv()
+    state["agent"] = TriageAgent(BookingStore.from_env(), DangerScorer(), ReplyWriter())
     yield
     state.clear()
 
@@ -50,6 +51,12 @@ def triage(req: TriageRequest) -> dict:
 @app.get("/health")
 def health() -> dict:
     agent = state.get("agent")
-    return {"ok": agent is not None, "bookings": len(agent.bookings) if agent else 0,
-            "conflicting_booking_ids": sorted(agent.conflicts) if agent else [],
-            "reply_model": agent.writer.model if agent and agent.writer.enabled else None}
+    if agent is None:
+        return {"ok": False}
+    store = agent.store
+    return {"ok": True,
+            "bookings_backend": store.backend,
+            "supabase_error": store.supabase.ping() if store.supabase else None,
+            "csv_backup_bookings": len(store.csv_bookings),
+            "csv_conflicting_booking_ids": sorted(store.csv_conflicts),
+            "reply_model": agent.writer.model if agent.writer.enabled else None}
