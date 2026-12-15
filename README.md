@@ -114,12 +114,39 @@ Inputs (defaults in `data/`):
 - `data/airbnb_guest_messages_sample_2026-10-19_to_2026-11-16.csv`: 50 guest messages, text in `message_body`
 - `data/airbnb_known_danger_examples.csv`: 40 danger examples, text in `example_text`
 
+## Triage agent (FastAPI, `POST /triage`)
+
+Answers a guest message itself or escalates it, using the bookings in `Mock Supabase bookings table for the 50-message sample.csv` (or set `BOOKINGS_CSV`).
+
+Every message goes through these checks, in order. The first one that matches decides:
+1. **Safety (keyword rules R1/R2):** life safety or a possible hazard goes to Trust & Safety (human), and the reply includes the local emergency number.
+2. **Safety (danger score ≥ 0.61):** goes to Trust & Safety (human). Scores in the review band (0.51 to 0.61) can still be answered, but the result is marked `needs_human_review`.
+3. **Other rules:** refunds go to Payments (human). Lockouts and Wi-Fi go to the CS agent.
+4. **Auto-answer:** only when every question in the message is about **host response status, check-in code, check-in date/time, check-out date/time or booking ID**, and the booking is found. Anything else goes to the CS agent. A booking ID with no booking asks the guest for their ID. A booking ID that appears more than once in the CSV with different details is never answered and goes to the CS agent.
+
+```bash
+pip install -r requirements.txt
+uvicorn triage.app:app --reload            # loads the danger model at startup (a few seconds)
+python3 -m triage.chat                     # type messages as a guest, in a second terminal
+
+curl -X POST localhost:8000/triage -H 'content-type: application/json' \
+     -d '{"booking_id": "HMX5N9PB2E", "message": "What is my check-in code?"}'
+```
+
+Request: `message` (required), `booking_id` (optional; read from the message if left out), `guest_local_time` (optional `HH:MM`).
+Response: `action` (`answer` | `escalate` | `ask_booking_id`), `handled_by` (`agent` | `cs_agent` | `human`), `reply` (what the guest sees), `queue`, `priority`, `sla_minutes`, `rule`, `reason`, `answered_topics`, `needs_human_review`, `reply_source`, `model_note`, `safety` (`danger_score`, `closest_danger_example`, `danger_status`, `keyword_rule`). Interactive docs are at `/docs`.
+
+**Reply wording (OpenRouter):** when `OPENROUTER_MODEL` and `OPENROUTER_KEY` are set in `.env`, the model words the agent's **answers** only (in the guest's language). The rules above still decide everything. The model sees the guest's message and only the facts being shared. Its reply is used only if it keeps every code, date and time exactly and adds no other number. Otherwise, or if the call fails, the template reply is sent. `reply_source` in the response says which one was used, and `model_note` says why the model's wording was not used. Safety and escalation replies are always fixed text. The model is called with a single `send_reply` tool, so tool-call-only models such as `scaledown/toolcall-fast:free` work.
+
+> The API trusts the `booking_id` it is given. Before real use, take it from the guest's signed-in session, not from the request body or the message, or anyone who knows a booking ID can get its door code.
+
 ## Layout
 ```
 escalation/rules.py    queues, SLAs, refund thresholds, multilingual patterns (edit this to tune)
 escalation/engine.py   classification + routing
 escalation/__main__.py CLI, writes the sorted CSV and markdown report
-tests/                 expected route for every sample message
+tests/                 expected route for every sample message, triage agent rules
+triage/                triage agent: agent.py (decisions), app.py (FastAPI), bookings.py, safety.py, chat.py
 danger_detector.py     embedding-based danger flagging (needs requirements.txt)
 DETECTOR_PROMPT.md     the prompt the detector was built from
 ```
