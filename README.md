@@ -5,6 +5,7 @@ Routes guest support messages to a **CS agent** or a **human** team, sets a prio
 - **Rules:** [ESCALATION_RULES.md](ESCALATION_RULES.md)
 - **Sorted result for the 50-message sample:** [output/routing_report.md](output/routing_report.md) · [CSV](output/routed_messages.csv)
 - **Sample data:** [data/](data/)
+- **Triage agent (FastAPI `POST /triage`, answers or escalates):** [triage/](triage/) · build prompt [TRIAGE_PROMPT.md](TRIAGE_PROMPT.md) · [usage](#triage-agent-fastapi-post-triage)
 - **Danger detector (catches calm danger messages the keyword rules can miss):** [danger_detector.py](danger_detector.py) · build prompt [DETECTOR_PROMPT.md](DETECTOR_PROMPT.md) · cutoff `DANGER_SCORE_CUTOFF = 0.61` in [escalation/rules.py](escalation/rules.py) · flagged messages [output/flagged_messages.md](output/flagged_messages.md)
 
 The P0/P1 table below comes from the keyword router (regex in `engine.py`). The danger detector is a separate, meaning-based check that runs **before any auto-reply**. See [Danger detector](#danger-detector-embeddings) for the messages it flags.
@@ -116,6 +117,8 @@ Inputs (defaults in `data/`):
 
 ## Triage agent (FastAPI, `POST /triage`)
 
+The prompt this agent was built from, and the decisions made while building it, are in [TRIAGE_PROMPT.md](TRIAGE_PROMPT.md).
+
 Answers a guest message itself or escalates it. Each guest's booking is read **live from Supabase on every message**, so a changed door code is used right away.
 
 **Bookings source**
@@ -157,4 +160,5 @@ triage/                triage agent: agent.py (decisions), app.py (FastAPI), boo
 supabase/bookings.sql  bookings table for Supabase (RLS on)
 danger_detector.py     embedding-based danger flagging (needs requirements.txt)
 DETECTOR_PROMPT.md     the prompt the detector was built from
+TRIAGE_PROMPT.md       the prompt the triage agent was built from
 ```
