@@ -6,6 +6,7 @@ Routes guest support messages to a **CS agent** or a **human** team, sets a prio
 - **Sorted result for the 50-message sample:** [output/routing_report.md](output/routing_report.md) · [CSV](output/routed_messages.csv)
 - **Sample data:** [data/](data/)
 - **Triage agent (FastAPI `POST /triage`, answers or escalates):** [triage/](triage/) · build prompt [TRIAGE_PROMPT.md](TRIAGE_PROMPT.md) · [usage](#triage-agent-fastapi-post-triage)
+- **Triage dashboard (Next.js, for Vercel):** [dashboard/](dashboard/). Every held-out message (`airbnb_guest_messages_holdout_*.csv`, 17 to 30 Nov 2026) run through the triage agent: escalate or answer on its own, with the Lisbon lockbox (MSG-072) as the top issue. Refresh the data with `python3 -m triage.batch`, then `cd dashboard && npm run build`.
 - **Danger detector (catches calm danger messages the keyword rules can miss):** [danger_detector.py](danger_detector.py) · build prompt [DETECTOR_PROMPT.md](DETECTOR_PROMPT.md) · cutoff `DANGER_SCORE_CUTOFF = 0.61` in [escalation/rules.py](escalation/rules.py) · flagged messages [output/flagged_messages.md](output/flagged_messages.md)
 
 The P0/P1 table below comes from the keyword router (regex in `engine.py`). The danger detector is a separate, meaning-based check that runs **before any auto-reply**. See [Danger detector](#danger-detector-embeddings) for the messages it flags.
