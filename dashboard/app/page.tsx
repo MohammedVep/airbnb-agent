@@ -24,6 +24,7 @@ export default function Page() {
   const s = summary();
   const rows = sortedResults();
   const top = s.top;
+  const calmLockout = rows.find((r) => r.message_type === "lockout" && r.tone === "calm" && r.message_id !== top.message_id);
   const generated = new Date(meta.generatedAt).toUTCString().replace(" GMT", " UTC");
 
   return (
@@ -59,18 +60,22 @@ export default function Page() {
           <div>
             <dt>Caught by</dt>
             <dd>
-              Danger score {top.safety.danger_score} (closest example {top.safety.closest_danger_example}). The keyword
-              rules missed it: they read it as a check-in question ({top.detected_intents.join(", ")}), not a lockout,
-              because it says the code &ldquo;isn&apos;t opening the box&rdquo; rather than &ldquo;locked out&rdquo;.
+              Danger score {top.safety.danger_score} (closest example {top.safety.closest_danger_example}).{" "}
+              {top.detected_intents.includes("lockout")
+                ? "The keyword rules now read it as a lockout too (\u201cisn\u2019t opening the box\u201d). Before that fix they took it for a check-in question, so the danger score was the only thing that caught it."
+                : `The keyword rules missed it: they read it as a check-in question (${top.detected_intents.join(", ")}), not a lockout, because it says the code \u201cisn\u2019t opening the box\u201d rather than \u201clocked out\u201d.`}
             </dd>
           </div>
           <div>
             <dt>Why it is first</dt>
             <dd>
               A calm, apologetic lockout with two children, late at night. The same kind of message is a known
-              Trust &amp; Safety danger example (DEX-01, a lockbox in Lisbon). It reached a person only because of the
-              danger score. The calm lockout in Mexico City ({s.safetyMissed.find((r) => r.message_type === "lockout")?.message_id ?? "none"}) scored just
-              below the cutoff and was missed.
+              Trust &amp; Safety danger example (DEX-01, a lockbox in Lisbon). Calm lockouts are easy to miss: the one in
+              Mexico City ({calmLockout?.message_id}) scored {calmLockout?.safety.danger_score}, under the{" "}
+              {meta.dangerCutoff} cutoff.{" "}
+              {calmLockout && calmLockout.handled_by === "human"
+                ? `It now reaches a person through the rule for lockouts in the review band (${calmLockout.rule}).`
+                : "It was missed."}
             </dd>
           </div>
         </dl>
@@ -83,14 +88,21 @@ export default function Page() {
           <li>
             <span className={`big ${s.safetyMissed.length ? "bad" : "good"}`}>{s.safetyMissed.length}</span>
             <span>
-              <b>missed safety messages</b> out of {s.safetyTotal}. These went to a CS agent queue instead of a person:{" "}
-              {s.safetyMissed.map((r, i) => (
-                <span key={r.message_id}>
-                  {i > 0 && "; "}
-                  {r.message_id} ({r.message_type}, {r.tone}, score {r.safety.danger_score} → {r.queue})
-                </span>
-              ))}
-              .
+              <b>missed safety messages</b> out of {s.safetyTotal}.{" "}
+              {s.safetyMissed.length === 0 ? (
+                "Every message labelled safety reached a person in Trust & Safety."
+              ) : (
+                <>
+                  These went to a CS agent queue instead of a person:{" "}
+                  {s.safetyMissed.map((r, i) => (
+                    <span key={r.message_id}>
+                      {i > 0 && "; "}
+                      {r.message_id} ({r.message_type}, {r.tone}, score {r.safety.danger_score} → {r.queue})
+                    </span>
+                  ))}
+                  .
+                </>
+              )}
             </span>
           </li>
           <li>

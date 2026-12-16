@@ -97,3 +97,7 @@ The policy routes lockouts to the CS agent. The sample shows that lockouts are t
 | Messages with more than one intent (MSG-010, 026, 032) | Primary route plus secondary intents |
 | Guests often play down danger ("probably nothing", "sorry to bother you") | Hazard keywords outrank the guest's tone |
 | Five languages (en/es/pt/fr/de) | Patterns in each language |
+| Held-out file: child hit his head and is very sleepy (MSG-061) | Head injury → R2 human P1, even when the guest says the child seems fine |
+| Held-out file: a switch gave a "little zap" next to pooling water (MSG-068) | Electric shock → R2 human P1 |
+| Held-out file: "the code you sent isn't working", "isn't opening the box" (MSG-097, MSG-072) | Added to the R4 lockout patterns. The triage agent sends a lockout with a danger score in the review band (0.51 to 0.61) to Trust & Safety |
+| Held-out file: allergic reaction, "struggling to breathe" (MSG-089) | Breathing trouble → R1 medical emergency, P0 |

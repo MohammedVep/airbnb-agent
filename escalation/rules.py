@@ -109,6 +109,11 @@ PATTERNS = {
     "medical_emergency": [
         r"bleeding", r"\b911\b", r"can'?t stand", r"unconscious", r"not breathing",
         r"ambulance", r"heart attack", r"seizure", r"sangra", r"inconsciente",
+        # Breathing trouble / severe allergic reaction (MSG-089): call emergency services now.
+        r"(?:struggling|hard|trouble|difficulty|can'?t|cannot|unable) (?:to )?breath",
+        r"short(?:ness)? of breath", r"allergic reaction", r"anaphyla", r"throat (?:is )?(?:closing|swelling)",
+        r"no puede respirar", r"le cuesta respirar", r"n[aã]o consegue respirar", r"falta de ar",
+        r"du mal [aà] respirer", r"ne peut pas respirer", r"atemnot", r"bekommt keine luft",
     ],
     # Gas leak / fire / electrical hazard: evacuate now.
     "gas_or_fire": [
@@ -122,6 +127,14 @@ PATTERNS = {
         r"stove smells", r"smells? (?:a bit )?(?:odd|weird|funny|strange)",
         r"slipped", r"swelling", r"sprain", r"first aid", r"\binjur",
         r"still in the (?:second )?bedroom", r"says he'?ll stay", r"booked the whole place",
+        # Head injury, even if the guest says they seem fine (MSG-061): drowsiness after it is a warning sign.
+        r"(?:hit|bumped|banged|knocked) (?:his|her|my|their|our) head", r"head injury",
+        r"bateu (?:com )?a cabe[cç]a", r"golpe(?:ó|o)? (?:en )?la cabeza", r"se peg[oó] en la cabeza",
+        r"s'est cogn[eé] la t[eê]te", r"kopf (?:an)?gesto(?:ß|ss)en",
+        # Electric shock from a switch or socket, often near water (MSG-068).
+        r"electric(?:al)? shock", r"\bzap(?:ped)?\b", r"(?:gave|got) (?:\w+ ){0,2}(?:a )?(?:little |small |slight )?shock",
+        r"(?:levou|deu) (?:um )?choque", r"descarga el[eé]ctrica", r"me dio (?:un )?calambre",
+        r"d[eé]charge [eé]lectrique", r"stromschlag",
     ],
     "refund_or_charge": [
         r"refund", r"reembolso", r"remboursement", r"rimborso", r"erstattung",
@@ -132,6 +145,9 @@ PATTERNS = {
         r"\b(?:are|we'?re|i'?m|am|got|been|was|were) locked out", r"^locked out", r"locked out!",
         r"trancados fora", r"estamos trancados", r"flashing red",
         r"code (?:doesn'?t|does not|isn'?t|won'?t) (?:seem to )?work", r"code is wrong",
+        # "the code you sent isn't working on the front door" (MSG-097), "isn't opening the box" (MSG-072).
+        r"code\b[^.?!]{0,30}\b(?:doesn'?t|does not|isn'?t|is not|won'?t|not) (?:seem to )?work(?:ing)?\b",
+        r"(?:isn'?t|is not|won'?t|doesn'?t|not) open(?:ing)? (?:the )?(?:lock ?box|key ?safe|box|door)",
         r"n[aã]o abre", r"remote doesn'?t work", r"can'?t get in", r"no podemos entrar",
     ],
     "check_in": [

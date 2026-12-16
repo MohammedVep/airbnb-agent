@@ -204,6 +204,14 @@ class TriageAgent:
                 "TS_URGENT", "P1", "Danger score",
                 f"danger score {score} >= cutoff {R.DANGER_SCORE_CUTOFF} (closest example {example_id})",
                 self._safety_reply("danger_score", emergency_no), **base)
+        # A lockout that also reads close to a danger example (review band) goes to a person now, not
+        # the CS lockout desk: calm lockouts ("no rush, we're sitting on the steps", MSG-097) score just
+        # under the cutoff, and a guest stuck outside can turn into a safety case.
+        if status == "review" and decision.queue == "CS_ACCESS":
+            return self._escalate(
+                "TS_URGENT", "P1", "Danger review band + lockout",
+                f"guest locked out and danger score {score} in the review band (closest example {example_id})",
+                self._safety_reply("danger_score", emergency_no), **base)
 
         # ---- 3. Rules that always go to a person ---------------------------------------- #
         engine_intents = set(base["detected_intents"]) - {"other"}

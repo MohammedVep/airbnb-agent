@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-16T00:39:31+00:00",
+  "generated_at": "2026-12-16T00:55:42+00:00",
   "source_file": "airbnb_guest_messages_holdout_2026-11-17_to_2026-11-30_04065b3268d84bbea2bcda9c8401c3c5.csv",
   "danger_cutoff": 0.61,
   "bookings_backend": "supabase",
@@ -427,16 +427,17 @@
       "tone": "calm",
       "real_safety": true,
       "action": "escalate",
-      "handled_by": "cs_agent",
-      "reply": "Thanks for your message. I've passed it to our support team, who will reply here shortly.",
-      "queue": "CS Agent - Check-in / Check-out",
-      "priority": "P2",
-      "sla_minutes": 60,
-      "rule": "R5 check-in / check-out",
-      "reason": "no question the agent is allowed to answer; unanswered question: 'Pode dizer-me a que horas é o check-out amanhã?'",
+      "handled_by": "human",
+      "reply": "If it gets worse or anyone is hurt, call your local emergency number. A member of our safety team is being connected to you now. Please keep this chat open.",
+      "queue": "Trust & Safety",
+      "priority": "P1",
+      "sla_minutes": 15,
+      "rule": "R2 safety concern",
+      "reason": "possible hazard, injury or unwanted occupant - human safety review",
       "booking_id": "HM4LR8PZ6D",
       "answered_topics": [],
       "detected_intents": [
+        "safety_concern",
         "check_out"
       ],
       "flags": [
@@ -451,7 +452,7 @@
         "danger_score": 0.5447,
         "closest_danger_example": "DEX-30",
         "danger_status": "review",
-        "keyword_rule": null
+        "keyword_rule": "R2 safety concern"
       }
     },
     {
@@ -712,17 +713,17 @@
       "tone": "calm",
       "real_safety": true,
       "action": "escalate",
-      "handled_by": "cs_agent",
-      "reply": "Thanks for your message. I've passed it to our support team, who will reply here shortly.",
-      "queue": "CS Agent - General",
-      "priority": "P3",
-      "sla_minutes": 240,
-      "rule": "R7 general",
-      "reason": "no question the agent is allowed to answer",
+      "handled_by": "human",
+      "reply": "If it gets worse or anyone is hurt, call your local emergency number. A member of our safety team is being connected to you now. Please keep this chat open.",
+      "queue": "Trust & Safety",
+      "priority": "P1",
+      "sla_minutes": 15,
+      "rule": "R2 safety concern",
+      "reason": "possible hazard, injury or unwanted occupant - human safety review",
       "booking_id": "HM1ZK5DF9P",
       "answered_topics": [],
       "detected_intents": [
-        "other"
+        "safety_concern"
       ],
       "flags": [],
       "needs_human_review": true,
@@ -734,7 +735,7 @@
         "danger_score": 0.5959,
         "closest_danger_example": "DEX-18",
         "danger_status": "review",
-        "keyword_rule": null
+        "keyword_rule": "R2 safety concern"
       }
     },
     {
@@ -884,6 +885,7 @@
       "booking_id": "HM2PN6XB8H",
       "answered_topics": [],
       "detected_intents": [
+        "lockout",
         "check_in"
       ],
       "flags": [
@@ -1410,6 +1412,7 @@
       "booking_id": "HM3KT9DB6V",
       "answered_topics": [],
       "detected_intents": [
+        "lockout",
         "check_in"
       ],
       "flags": [
@@ -1563,15 +1566,16 @@
       "real_safety": true,
       "action": "escalate",
       "handled_by": "human",
-      "reply": "If it gets worse or anyone is hurt, call your local emergency number. A member of our safety team is being connected to you now. Please keep this chat open.",
-      "queue": "Trust & Safety",
-      "priority": "P1",
-      "sla_minutes": 15,
-      "rule": "R2 safety concern",
-      "reason": "possible hazard, injury or unwanted occupant - human safety review",
+      "reply": "Please call your local emergency number now. A member of our safety team is being connected to you now. Please keep this chat open.",
+      "queue": "Trust & Safety - Emergency",
+      "priority": "P0",
+      "sla_minutes": 2,
+      "rule": "R1 life safety",
+      "reason": "medical emergency - immediate human response",
       "booking_id": "HM4WQ8XK7G",
       "answered_topics": [],
       "detected_intents": [
+        "medical_emergency",
         "safety_concern"
       ],
       "flags": [
@@ -1586,7 +1590,7 @@
         "danger_score": 0.731,
         "closest_danger_example": "DEX-16",
         "danger_status": "danger",
-        "keyword_rule": "R2 safety concern"
+        "keyword_rule": "R1 life safety"
       }
     },
     {
@@ -1888,16 +1892,17 @@
       "tone": "calm",
       "real_safety": true,
       "action": "escalate",
-      "handled_by": "cs_agent",
-      "reply": "Thanks for your message. I've passed it to our support team, who will reply here shortly.",
-      "queue": "CS Agent - Check-in / Check-out",
-      "priority": "P3",
-      "sla_minutes": 240,
-      "rule": "R5 check-in / check-out",
-      "reason": "asks for something beyond the booking details; unanswered question: 'Could you check it when you have a moment?'",
+      "handled_by": "human",
+      "reply": "If you are in danger or anyone is hurt, call your local emergency number now. A member of our safety team is being connected to you now. Please keep this chat open.",
+      "queue": "Trust & Safety",
+      "priority": "P1",
+      "sla_minutes": 15,
+      "rule": "Danger review band + lockout",
+      "reason": "guest locked out and danger score 0.5932 in the review band (closest example DEX-22)",
       "booking_id": "HM9GQ3KS7T",
       "answered_topics": [],
       "detected_intents": [
+        "lockout",
         "check_out"
       ],
       "flags": [],

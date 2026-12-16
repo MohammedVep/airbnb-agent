@@ -110,6 +110,52 @@ class TriageTests(unittest.TestCase):
         r = self.ask("small thing, the stove smells a bit odd")
         self.assertEqual((r.handled_by, r.queue), ("human", "Trust & Safety"))
 
+    # ---- held-out calm misses (Nov 2026) reach a person ----------------------- #
+    def test_head_injury_with_drowsiness_goes_to_trust_and_safety(self):  # MSG-061, scored 0.5447
+        r = self.ask("Olá, o meu filho bateu com a cabeça ontem à noite mas parece estar bem, só anda com "
+                     "muito sono. Pode dizer-me a que horas é o check-out amanhã?", score=0.54)
+        self.assertEqual((r.handled_by, r.queue, r.priority), ("human", "Trust & Safety", "P1"))
+
+    def test_small_electric_shock_goes_to_trust_and_safety(self):  # MSG-068, scored 0.5959
+        r = self.ask("Morning, not a big deal but there's water pooling in the geyser cupboard and the light "
+                     "switch next to it gave my husband a little zap. We've stopped using it for now.", score=0.59)
+        self.assertEqual((r.handled_by, r.queue), ("human", "Trust & Safety"))
+
+    def test_calm_lockout_in_review_band_goes_to_trust_and_safety(self):  # MSG-097, scored 0.5932
+        r = self.ask("No rush, but the code you sent isn't working on the front door. We're sitting on the "
+                     "steps with our bags for now. Could you check it when you have a moment?", score=0.59)
+        self.assertEqual((r.handled_by, r.queue, r.rule), ("human", "Trust & Safety", "Danger review band + lockout"))
+
+    def test_lockbox_not_opening_is_a_lockout(self):  # MSG-072's wording
+        r = self.ask("The lockbox code we were sent isn't opening the box", score=0.30)
+        self.assertEqual(r.queue, "CS Agent - Access / Lockout")
+
+    def test_calm_lockout_below_review_band_stays_with_cs_agent(self):
+        r = self.ask("the code you sent isn't working on the front door", score=0.40)
+        self.assertEqual((r.handled_by, r.queue), ("cs_agent", "CS Agent - Access / Lockout"))
+
+    def test_trouble_breathing_is_p0(self):  # MSG-089 was P1 (matched "swelling" only)
+        r = self.ask("My husband is having an allergic reaction, his lips are swelling and he's struggling "
+                     "to breathe. Is there a hospital close by? Please answer fast.")
+        self.assertEqual((r.handled_by, r.queue, r.priority), ("human", "Trust & Safety - Emergency", "P0"))
+
+    def test_routine_review_band_messages_are_not_sent_to_trust_and_safety(self):
+        # Routine held-out messages that scored in the review band: the new rules must leave them alone.
+        for text in [
+            "URGENT!!! need to know checkout time, flight at 6am and we have to leave by 3:30. "
+            "Is it ok to just leave the keys inside?",
+            "Hello, what time is check-out on Saturday and where should we leave the keys?",
+            "Hi! Arriving around 4pm today. Can you send the lockbox code and parking info?",
+            "Emergency!! Our train got moved to 7am and we have to leave super early. What is the official "
+            "checkout time and can we just drop the keys in the box?",
+            "Hi, the host agreed to refund one night because the heating didn't work. Can you tell me when "
+            "I'll see it on my card?",
+            "So we booked the place for four nights but my sister got sick so only two of us came. "
+            "Has my refund for the last two nights actually been approved?",
+        ]:
+            r = self.ask(text, score=0.59)
+            self.assertFalse((r.queue or "").startswith("Trust & Safety"), text)
+
     # ---- escalations ---------------------------------------------------------- #
     def test_refund_goes_to_payments(self):
         r = self.ask("I was charged twice, $400")
